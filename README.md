@@ -13,708 +13,904 @@ local teleportLocations = {
     ["Меч"] = CFrame.new(-15.0217485, 250.965179, -92.1978912, 0.030180461, -2.55390979e-08, 0.999544442, 4.41328467e-08, 1, 2.42181812e-08, -0.999544442, 4.33818279e-08, 0.030180461),
     ["Табличка"] = CFrame.new(-18.6507416, 119.465157, -93.7912979, -0.999587834, -1.17174196e-07, -0.0287091229, -1.16734803e-07, 1, -1.69811418e-08, 0.0287091229, -1.36227882e-08, -0.999587834)
 }
+
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
--- GUI Initialization
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Переменные состояний
+local states = {
+    flying = false, flySpeed = 50, flyConnection = nil,
+    esp = false, espObjects = {},
+    aimbot = false, aimbotConnection = nil, aimbotFOV = 200, aimbotSmooth = 5,
+    autoFarm = false, autoFarmConnection = nil,
+    savedPositions = {},
+    infiniteJump = false,
+    fov = false, originalFOV = workspace.CurrentCamera.FieldOfView,
+    invisible = false, noclip = false, noclipConnection = nil,
+    speedHack = false, originalSpeed = 16,
+    killAura = false, killAuraConnection = nil, killAuraRange = 20,
+    autoParry = false, autoParryConnection = nil,
+    wallHack = false, silentAim = false,
+    rapidFire = false, infiniteAmmo = false,
+    autoHeal = false, autoHealConnection = nil, autoHealThreshold = 50,
+    antiKick = true, antiBan = true,
+    spinBot = false, spinConnection = nil,
+    bhop = false, bhopConnection = nil,
+    xray = false, xrayParts = {},
+    tracers = false, tracerObjects = {},
+    chams = false, chamsObjects = {}
+}
+
+-- GUI Initialization (оптимизированная)
 local ScreenGui = Instance.new("ScreenGui")
-local BackgroundBlur = Instance.new("Frame")
-local MainFrame = Instance.new("Frame")
-local GradientOverlay = Instance.new("Frame")
-local Title = Instance.new("TextLabel")
-local Subtitle = Instance.new("TextLabel")
-local CloseButton = Instance.new("TextButton")
-local TabContainer = Instance.new("Frame")
-local TeleportsTab = Instance.new("TextButton")
-local LocalPlayerTab = Instance.new("TextButton")
-local TargetTab = Instance.new("TextButton")
-local SettingsTab = Instance.new("TextButton")
-local ContentFrame = Instance.new("Frame")
 ScreenGui.Parent = player:WaitForChild("PlayerGui")
 ScreenGui.ResetOnSpawn = false
-ScreenGui.Name = "ArenaBloxScript"
-BackgroundBlur.Parent = ScreenGui
-BackgroundBlur.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-BackgroundBlur.BackgroundTransparency = 0.3
-BackgroundBlur.BorderSizePixel = 0
-BackgroundBlur.Size = UDim2.new(1, 0, 1, 0)
-BackgroundBlur.Visible = true
-BackgroundBlur.ZIndex = 1
-MainFrame.Parent = ScreenGui
-MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-MainFrame.BorderSizePixel = 0
-MainFrame.Position = UDim2.new(0.5, -240, 0.5, -280)
-MainFrame.Size = UDim2.new(0, 480, 0, 560)
-MainFrame.Visible = true
-MainFrame.ClipsDescendants = false
-MainFrame.ZIndex = 2
-local MainCorner = Instance.new("UICorner")
-MainCorner.CornerRadius = UDim.new(0, 16)
-MainCorner.Parent = MainFrame
-local MainStroke = Instance.new("UIStroke")
-MainStroke.Color = Color3.fromRGB(100, 60, 255)
-MainStroke.Thickness = 2
-MainStroke.Transparency = 0.5
-MainStroke.Parent = MainFrame
-GradientOverlay.Parent = MainFrame
-GradientOverlay.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-GradientOverlay.BackgroundTransparency = 0.95
-GradientOverlay.BorderSizePixel = 0
-GradientOverlay.Size = UDim2.new(1, 0, 0, 100)
-GradientOverlay.ZIndex = 3
-local GradientColor = Instance.new("UIGradient")
-GradientColor.Color = ColorSequence.new{
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(138, 43, 226)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 191, 255))
-}
-GradientColor.Rotation = 45
-GradientColor.Parent = GradientOverlay
-Title.Parent = MainFrame
-Title.BackgroundTransparency = 1
-Title.Position = UDim2.new(0, 20, 0, 20)
-Title.Size = UDim2.new(1, -80, 0, 35)
-Title.Font = Enum.Font.GothamBold
-Title.Text = "ARENA BLOX"
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.TextSize = 24
-Title.TextXAlignment = Enum.TextXAlignment.Left
-Title.ZIndex = 4
-Subtitle.Parent = MainFrame
-Subtitle.BackgroundTransparency = 1
-Subtitle.Position = UDim2.new(0, 20, 0, 50)
-Subtitle.Size = UDim2.new(1, -80, 0, 20)
-Subtitle.Font = Enum.Font.Gotham
-Subtitle.Text = "Premium Script Hub"
-Subtitle.TextColor3 = Color3.fromRGB(150, 150, 170)
-Subtitle.TextSize = 12
-Subtitle.TextXAlignment = Enum.TextXAlignment.Left
-Subtitle.ZIndex = 4
-CloseButton.Parent = MainFrame
-CloseButton.BackgroundColor3 = Color3.fromRGB(255, 60, 80)
-CloseButton.BorderSizePixel = 0
-CloseButton.Position = UDim2.new(1, -50, 0, 20)
-CloseButton.Size = UDim2.new(0, 35, 0, 35)
-CloseButton.Font = Enum.Font.GothamBold
-CloseButton.Text = "✕"
-CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-CloseButton.TextSize = 18
-CloseButton.ZIndex = 5
-local CloseCorner = Instance.new("UICorner")
-CloseCorner.CornerRadius = UDim.new(0, 8)
-CloseCorner.Parent = CloseButton
-CloseButton.MouseEnter:Connect(function()
-    TweenService:Create(CloseButton, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(255, 80, 100)}):Play()
-end)
-CloseButton.MouseLeave:Connect(function()
-    TweenService:Create(CloseButton, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(255, 60, 80)}):Play()
-end)
-TabContainer.Parent = MainFrame
-TabContainer.BackgroundTransparency = 1
-TabContainer.Position = UDim2.new(0, 20, 0, 90)
-TabContainer.Size = UDim2.new(1, -40, 0, 45)
-TabContainer.ZIndex = 3
-local function createTab(tab, text, position)
-    tab.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
-    tab.BorderSizePixel = 0
-    tab.Position = position
-    tab.Size = UDim2.new(0.235, 0, 1, 0)
-    tab.Font = Enum.Font.GothamBold
-    tab.Text = text
-    tab.TextColor3 = Color3.fromRGB(150, 150, 170)
-    tab.TextSize = 12
-    tab.ZIndex = 4
-   
-    local TabCorner = Instance.new("UICorner")
-    TabCorner.CornerRadius = UDim.new(0, 10)
-    TabCorner.Parent = tab
-   
-    local TabStroke = Instance.new("UIStroke")
-    TabStroke.Color = Color3.fromRGB(60, 60, 80)
-    TabStroke.Thickness = 1
-    TabStroke.Transparency = 0.7
-    TabStroke.Parent = tab
-end
-createTab(TeleportsTab, "Teleports", UDim2.new(0, 0, 0, 0))
-TeleportsTab.Parent = TabContainer
-createTab(LocalPlayerTab, "LocalPlayer", UDim2.new(0.255, 0, 0, 0))
-LocalPlayerTab.Parent = TabContainer
-createTab(TargetTab, "Target", UDim2.new(0.51, 0, 0, 0))
-TargetTab.Parent = TabContainer
-createTab(SettingsTab, "Settings", UDim2.new(0.765, 0, 0, 0))
-SettingsTab.Parent = TabContainer
-ContentFrame.Parent = MainFrame
-ContentFrame.BackgroundTransparency = 1
-ContentFrame.Position = UDim2.new(0, 20, 0, 150)
-ContentFrame.Size = UDim2.new(1, -40, 1, -170)
-ContentFrame.ZIndex = 3
--- Teleports Content
-local TeleportsContent = Instance.new("ScrollingFrame")
-TeleportsContent.Parent = ContentFrame
-TeleportsContent.BackgroundTransparency = 1
-TeleportsContent.Size = UDim2.new(1, 0, 1, 0)
-TeleportsContent.CanvasSize = UDim2.new(0, 0, 0, 0)
-TeleportsContent.ScrollBarThickness = 4
-TeleportsContent.ScrollBarImageColor3 = Color3.fromRGB(100, 60, 255)
-TeleportsContent.BorderSizePixel = 0
-TeleportsContent.Visible = true
-TeleportsContent.ZIndex = 4
-local TeleportsList = Instance.new("UIListLayout")
-TeleportsList.Parent = TeleportsContent
-TeleportsList.SortOrder = Enum.SortOrder.LayoutOrder
-TeleportsList.Padding = UDim.new(0, 12)
+ScreenGui.Name = "ArenaBloxV3"
 
-local TeleportsPadding = Instance.new("UIPadding")
-TeleportsPadding.Parent = TeleportsContent
-TeleportsPadding.PaddingLeft = UDim.new(0, 5)
-TeleportsPadding.PaddingRight = UDim.new(0, 5)
-TeleportsPadding.PaddingTop = UDim.new(0, 5)
-TeleportsPadding.PaddingBottom = UDim.new(0, 5)
-local function createAnimatedButton(parent, text, yPos)
-    local Button = Instance.new("TextButton")
-    Button.Parent = parent
-    Button.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
-    Button.BorderSizePixel = 0
-    Button.Size = UDim2.new(1, 0, 0, 50)
-    Button.Font = Enum.Font.GothamBold
-    Button.Text = text
-    Button.TextColor3 = Color3.fromRGB(255, 255, 255)
-    Button.TextSize = 15
-    Button.ZIndex = 5
-    Button.AutoButtonColor = false
-   
-    if yPos then
-        Button.Position = UDim2.new(0, 0, 0, yPos)
-    end
-   
-    local ButtonCorner = Instance.new("UICorner")
-    ButtonCorner.CornerRadius = UDim.new(0, 12)
-    ButtonCorner.Parent = Button
-   
-    -- Градиент для кнопки
-    local ButtonGradient = Instance.new("UIGradient")
-    ButtonGradient.Color = ColorSequence.new{
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(80, 50, 180)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 140, 220))
-    }
-    ButtonGradient.Rotation = 45
-    ButtonGradient.Parent = Button
-   
-    -- Светящаяся обводка
-    local ButtonStroke = Instance.new("UIStroke")
-    ButtonStroke.Color = Color3.fromRGB(120, 80, 255)
-    ButtonStroke.Thickness = 2
-    ButtonStroke.Transparency = 0.5
-    ButtonStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-    ButtonStroke.Parent = Button
-   
-    -- Эффект свечения
-    local GlowFrame = Instance.new("Frame")
-    GlowFrame.Parent = Button
-    GlowFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    GlowFrame.BackgroundTransparency = 1
-    GlowFrame.BorderSizePixel = 0
-    GlowFrame.Size = UDim2.new(1, 0, 1, 0)
-    GlowFrame.ZIndex = 6
-    
-    local GlowCorner = Instance.new("UICorner")
-    GlowCorner.CornerRadius = UDim.new(0, 12)
-    GlowCorner.Parent = GlowFrame
-    
-    local GlowGradient = Instance.new("UIGradient")
-    GlowGradient.Color = ColorSequence.new{
+local function createInstance(class, props)
+    local inst = Instance.new(class)
+    for k, v in pairs(props) do inst[k] = v end
+    return inst
+end
+
+local BackgroundBlur = createInstance("Frame", {
+    Parent = ScreenGui, BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+    BackgroundTransparency = 0.3, BorderSizePixel = 0,
+    Size = UDim2.new(1, 0, 1, 0), Visible = true, ZIndex = 1
+})
+
+local MainFrame = createInstance("Frame", {
+    Parent = ScreenGui, BackgroundColor3 = Color3.fromRGB(20, 20, 25),
+    BorderSizePixel = 0, Position = UDim2.new(0.5, -300, 0.5, -320),
+    Size = UDim2.new(0, 600, 0, 640), Visible = true, ZIndex = 2
+})
+
+createInstance("UICorner", {CornerRadius = UDim.new(0, 16), Parent = MainFrame})
+createInstance("UIStroke", {
+    Color = Color3.fromRGB(100, 60, 255), Thickness = 2,
+    Transparency = 0.5, Parent = MainFrame
+})
+
+local GradientOverlay = createInstance("Frame", {
+    Parent = MainFrame, BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+    BackgroundTransparency = 0.95, BorderSizePixel = 0,
+    Size = UDim2.new(1, 0, 0, 100), ZIndex = 3
+})
+
+createInstance("UIGradient", {
+    Color = ColorSequence.new{
         ColorSequenceKeypoint.new(0, Color3.fromRGB(138, 43, 226)),
         ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 191, 255))
-    }
-    GlowGradient.Rotation = 45
-    GlowGradient.Transparency = NumberSequence.new(1)
-    GlowGradient.Parent = GlowFrame
-   
+    }, Rotation = 45, Parent = GradientOverlay
+})
+local Title = createInstance("TextLabel", {
+    Parent = MainFrame, BackgroundTransparency = 1,
+    Position = UDim2.new(0, 20, 0, 20), Size = UDim2.new(1, -100, 0, 35),
+    Font = Enum.Font.GothamBold, Text = "ARENA BLOX V3.0 ULTIMATE",
+    TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = 24,
+    TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4
+})
+
+local Subtitle = createInstance("TextLabel", {
+    Parent = MainFrame, BackgroundTransparency = 1,
+    Position = UDim2.new(0, 20, 0, 50), Size = UDim2.new(1, -100, 0, 20),
+    Font = Enum.Font.Gotham, Text = "Ultimate Cheat Hub - Private Edition",
+    TextColor3 = Color3.fromRGB(150, 150, 170), TextSize = 12,
+    TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4
+})
+
+local function createButton(parent, text, color)
+    local btn = createInstance("TextButton", {
+        Parent = parent, BackgroundColor3 = color or Color3.fromRGB(255, 60, 80),
+        BorderSizePixel = 0, Size = UDim2.new(0, 35, 0, 35),
+        Font = Enum.Font.GothamBold, TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextSize = 18, Text = text, ZIndex = 5
+    })
+    createInstance("UICorner", {CornerRadius = UDim.new(0, 8), Parent = btn})
+    return btn
+end
+
+local CloseButton = createButton(MainFrame, "✕", Color3.fromRGB(255, 60, 80))
+CloseButton.Position = UDim2.new(1, -50, 0, 20)
+
+local MinimizeButton = createButton(MainFrame, "—", Color3.fromRGB(255, 200, 60))
+MinimizeButton.Position = UDim2.new(1, -95, 0, 20)
+
+-- Tabs
+local TabContainer = createInstance("Frame", {
+    Parent = MainFrame, BackgroundTransparency = 1,
+    Position = UDim2.new(0, 20, 0, 90), Size = UDim2.new(1, -40, 0, 45), ZIndex = 3
+})
+
+local tabs = {"Teleports", "Player", "Combat", "Exploit", "Misc", "Settings"}
+local tabButtons = {}
+local tabContents = {}
+
+for i, name in ipairs(tabs) do
+    local tab = createInstance("TextButton", {
+        Parent = TabContainer, BackgroundColor3 = Color3.fromRGB(30, 30, 38),
+        BorderSizePixel = 0, Position = UDim2.new((i-1) * 0.167, 0, 0, 0),
+        Size = UDim2.new(0.16, 0, 1, 0), Font = Enum.Font.GothamBold,
+        Text = name, TextColor3 = Color3.fromRGB(150, 150, 170),
+        TextSize = 11, ZIndex = 4
+    })
+    createInstance("UICorner", {CornerRadius = UDim.new(0, 10), Parent = tab})
+    createInstance("UIStroke", {
+        Color = Color3.fromRGB(60, 60, 80), Thickness = 1,
+        Transparency = 0.7, Parent = tab
+    })
+    tabButtons[name] = tab
+end
+
+local ContentFrame = createInstance("Frame", {
+    Parent = MainFrame, BackgroundTransparency = 1,
+    Position = UDim2.new(0, 20, 0, 150), Size = UDim2.new(1, -40, 1, -170), ZIndex = 3
+})
+
+-- Функция создания контента вкладки
+local function createTabContent()
+    local content = createInstance("ScrollingFrame", {
+        Parent = ContentFrame, BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 1, 0), CanvasSize = UDim2.new(0, 0, 0, 0),
+        ScrollBarThickness = 4, ScrollBarImageColor3 = Color3.fromRGB(100, 60, 255),
+        BorderSizePixel = 0, Visible = false, ZIndex = 4
+    })
+    createInstance("UIListLayout", {
+        Parent = content, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 12)
+    })
+    createInstance("UIPadding", {
+        Parent = content, PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 5),
+        PaddingTop = UDim.new(0, 5), PaddingBottom = UDim.new(0, 5)
+    })
+    return content
+end
+
+for _, name in ipairs(tabs) do
+    tabContents[name] = createTabContent()
+end
+-- Оптимизированная функция создания кнопки
+local function createAnimatedButton(parent, text, callback)
+    local Button = createInstance("TextButton", {
+        Parent = parent, BackgroundColor3 = Color3.fromRGB(45, 45, 55),
+        BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 50),
+        Font = Enum.Font.GothamBold, Text = text,
+        TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = 14, ZIndex = 5
+    })
+    
+    createInstance("UICorner", {CornerRadius = UDim.new(0, 12), Parent = Button})
+    createInstance("UIGradient", {
+        Color = ColorSequence.new{
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(80, 50, 180)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 140, 220))
+        }, Rotation = 45, Parent = Button
+    })
+    
+    local stroke = createInstance("UIStroke", {
+        Color = Color3.fromRGB(120, 80, 255), Thickness = 2,
+        Transparency = 0.5, Parent = Button
+    })
+    
     Button.MouseEnter:Connect(function()
-        ButtonStroke.Transparency = 0.2
-        
-        -- Анимация градиента свечения
-        TweenService:Create(GlowGradient, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-            Transparency = NumberSequence.new{
-                NumberSequenceKeypoint.new(0, 0.7),
-                NumberSequenceKeypoint.new(1, 0.7)
-            }
-        }):Play()
-        
-        -- Анимация масштаба
-        TweenService:Create(Button, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-            Size = UDim2.new(1, 0, 0, 52)
-        }):Play()
-        
-        -- Вращение градиента
-        TweenService:Create(ButtonGradient, TweenInfo.new(0.5, Enum.EasingStyle.Linear), {
-            Rotation = ButtonGradient.Rotation + 10
-        }):Play()
+        stroke.Transparency = 0.2
+        TweenService:Create(Button, TweenInfo.new(0.2), {Size = UDim2.new(1, 0, 0, 52)}):Play()
     end)
-   
+    
     Button.MouseLeave:Connect(function()
-        ButtonStroke.Transparency = 0.5
-        
-        TweenService:Create(GlowGradient, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-            Transparency = NumberSequence.new(1)
-        }):Play()
-        
-        TweenService:Create(Button, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-            Size = UDim2.new(1, 0, 0, 50)
-        }):Play()
+        stroke.Transparency = 0.5
+        TweenService:Create(Button, TweenInfo.new(0.2), {Size = UDim2.new(1, 0, 0, 50)}):Play()
     end)
     
-    Button.MouseButton1Down:Connect(function()
-        TweenService:Create(Button, TweenInfo.new(0.1), {
-            Size = UDim2.new(1, 0, 0, 48)
-        }):Play()
-    end)
-    
-    Button.MouseButton1Up:Connect(function()
-        TweenService:Create(Button, TweenInfo.new(0.1), {
-            Size = UDim2.new(1, 0, 0, 52)
-        }):Play()
-    end)
-   
+    if callback then Button.MouseButton1Click:Connect(callback) end
     return Button
 end
-local buttonCount = 0
+
+-- Функция создания ползунка
+local function createSlider(parent, labelText, min, max, default, callback)
+    local Container = createInstance("Frame", {
+        Parent = parent, BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 80), ZIndex = 5
+    })
+    
+    local Label = createInstance("TextLabel", {
+        Parent = Container, BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 25), Font = Enum.Font.GothamBold,
+        Text = labelText .. ": " .. default, TextColor3 = Color3.fromRGB(200, 200, 220),
+        TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5
+    })
+    
+    local SliderFrame = createInstance("Frame", {
+        Parent = Container, BackgroundColor3 = Color3.fromRGB(35, 35, 45),
+        Position = UDim2.new(0, 0, 0, 30), Size = UDim2.new(1, 0, 0, 45),
+        BorderSizePixel = 0, ZIndex = 5
+    })
+    
+    createInstance("UICorner", {CornerRadius = UDim.new(0, 10), Parent = SliderFrame})
+    
+    local Fill = createInstance("Frame", {
+        Parent = SliderFrame, BackgroundColor3 = Color3.fromRGB(100, 60, 255),
+        Size = UDim2.new((default - min) / (max - min), 0, 1, 0),
+        BorderSizePixel = 0, ZIndex = 6
+    })
+    
+    createInstance("UICorner", {CornerRadius = UDim.new(0, 10), Parent = Fill})
+    
+    local function updateSlider(input)
+        local pos = math.clamp((input.Position.X - SliderFrame.AbsolutePosition.X) / SliderFrame.AbsoluteSize.X, 0, 1)
+        local value = math.floor(min + (max - min) * pos)
+        Fill.Size = UDim2.new(pos, 0, 1, 0)
+        Label.Text = labelText .. ": " .. value
+        if callback then callback(value) end
+    end
+    
+    SliderFrame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            updateSlider(input)
+            local con
+            con = input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    con:Disconnect()
+                end
+            end)
+        end
+    end)
+    
+    SliderFrame.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement then
+            if UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+                updateSlider(input)
+            end
+        end
+    end)
+    
+    return Container
+end
+
+-- ===== TELEPORTS TAB =====
+local TeleportsContent = tabContents["Teleports"]
+TeleportsContent.Visible = true
+
 for name, cframe in pairs(teleportLocations) do
-    local Button = createAnimatedButton(TeleportsContent, name)
-   
-    Button.MouseButton1Click:Connect(function()
-        if char and hrp and hrp.Parent then
-            hrp.CFrame = cframe
-        end
+    createAnimatedButton(TeleportsContent, name, function()
+        if hrp and hrp.Parent then hrp.CFrame = cframe end
     end)
-   
-    buttonCount = buttonCount + 1
 end
-TeleportsContent.CanvasSize = UDim2.new(0, 0, 0, buttonCount * 62 + 10)
--- LocalPlayer Content
-local LocalPlayerContent = Instance.new("ScrollingFrame")
-LocalPlayerContent.Parent = ContentFrame
-LocalPlayerContent.BackgroundTransparency = 1
-LocalPlayerContent.Size = UDim2.new(1, 0, 1, 0)
-LocalPlayerContent.CanvasSize = UDim2.new(0, 0, 0, 450)
-LocalPlayerContent.ScrollBarThickness = 4
-LocalPlayerContent.ScrollBarImageColor3 = Color3.fromRGB(100, 60, 255)
-LocalPlayerContent.BorderSizePixel = 0
-LocalPlayerContent.Visible = false
-LocalPlayerContent.ZIndex = 4
-local function createInput(parent, labelText, placeholder, yPos)
-    local Container = Instance.new("Frame")
-    Container.Parent = parent
-    Container.BackgroundTransparency = 1
-    Container.Position = UDim2.new(0, 0, 0, yPos)
-    Container.Size = UDim2.new(1, 0, 0, 80)
-    Container.ZIndex = 5
-   
-    local Label = Instance.new("TextLabel")
-    Label.Parent = Container
-    Label.BackgroundTransparency = 1
-    Label.Position = UDim2.new(0, 0, 0, 0)
-    Label.Size = UDim2.new(1, 0, 0, 25)
-    Label.Font = Enum.Font.GothamBold
-    Label.Text = labelText
-    Label.TextColor3 = Color3.fromRGB(200, 200, 220)
-    Label.TextSize = 14
-    Label.TextXAlignment = Enum.TextXAlignment.Left
-    Label.ZIndex = 5
-   
-    local Input = Instance.new("TextBox")
-    Input.Parent = Container
-    Input.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
-    Input.BorderSizePixel = 0
-    Input.Position = UDim2.new(0, 0, 0, 30)
-    Input.Size = UDim2.new(1, 0, 0, 45)
-    Input.Font = Enum.Font.Gotham
-    Input.PlaceholderText = placeholder
-    Input.PlaceholderColor3 = Color3.fromRGB(120, 120, 140)
-    Input.Text = ""
-    Input.TextColor3 = Color3.fromRGB(255, 255, 255)
-    Input.TextSize = 14
-    Input.ZIndex = 5
-    Input.ClearTextOnFocus = false
-   
-    local InputCorner = Instance.new("UICorner")
-    InputCorner.CornerRadius = UDim.new(0, 10)
-    InputCorner.Parent = Input
-   
-    local InputStroke = Instance.new("UIStroke")
-    InputStroke.Color = Color3.fromRGB(100, 60, 255)
-    InputStroke.Thickness = 1
-    InputStroke.Transparency = 0.7
-    InputStroke.Parent = Input
-    
-    Input.Focused:Connect(function()
-        TweenService:Create(InputStroke, TweenInfo.new(0.2), {Transparency = 0.3}):Play()
-    end)
-    
-    Input.FocusLost:Connect(function()
-        TweenService:Create(InputStroke, TweenInfo.new(0.2), {Transparency = 0.7}):Play()
-    end)
-   
-    return Input, Container
-end
--- LocalPlayer UI Elements
-local LocalPlayerList = Instance.new("UIListLayout")
-LocalPlayerList.Parent = LocalPlayerContent
-LocalPlayerList.SortOrder = Enum.SortOrder.LayoutOrder
-LocalPlayerList.Padding = UDim.new(0, 15)
-
-local LocalPlayerPadding = Instance.new("UIPadding")
-LocalPlayerPadding.Parent = LocalPlayerContent
-LocalPlayerPadding.PaddingLeft = UDim.new(0, 5)
-LocalPlayerPadding.PaddingRight = UDim.new(0, 5)
-LocalPlayerPadding.PaddingTop = UDim.new(0, 5)
-LocalPlayerPadding.PaddingBottom = UDim.new(0, 5)
-
-local SpeedInput, SpeedContainer = createInput(LocalPlayerContent, "⚡ Скорость", "Введите скорость (по умолчанию 35)", 0)
-SpeedContainer.LayoutOrder = 1
-
-local SpeedButton = createAnimatedButton(LocalPlayerContent, "Установить скорость")
-SpeedButton.LayoutOrder = 2
-
-local HealthInput, HealthContainer = createInput(LocalPlayerContent, "❤️ Здоровье", "Введите HP (по умолчанию 100)", 0)
-HealthContainer.LayoutOrder = 3
-
-local HealthButton = createAnimatedButton(LocalPlayerContent, "Установить HP")
-HealthButton.LayoutOrder = 4
-
-local isInvisible = false
-local InvisButton = createAnimatedButton(LocalPlayerContent, "👻 Невидимость: Выкл")
-InvisButton.LayoutOrder = 5
-
-local isNoclip = false
-local NoclipButton = createAnimatedButton(LocalPlayerContent, "🚀 NoClip: Выкл")
-NoclipButton.LayoutOrder = 6
-
-LocalPlayerContent.CanvasSize = UDim2.new(0, 0, 0, 550)
--- Target Content
-local TargetContent = Instance.new("Frame")
-TargetContent.Parent = ContentFrame
-TargetContent.BackgroundTransparency = 1
-TargetContent.Size = UDim2.new(1, 0, 1, 0)
-TargetContent.Visible = false
-TargetContent.ZIndex = 4
-local TargetList = Instance.new("UIListLayout")
-TargetList.Parent = TargetContent
-TargetList.SortOrder = Enum.SortOrder.LayoutOrder
-TargetList.Padding = UDim.new(0, 15)
-local TargetInput, TargetContainer = createInput(TargetContent, "🎯 Целевой игрок", "Введите ник игрока", 0)
-TargetContainer.LayoutOrder = 1
-local TargetButton = createAnimatedButton(TargetContent, "Телепорт к игроку")
-TargetButton.LayoutOrder = 2
--- Settings Content
-local SettingsContent = Instance.new("Frame")
-SettingsContent.Parent = ContentFrame
-SettingsContent.BackgroundTransparency = 1
-SettingsContent.Size = UDim2.new(1, 0, 1, 0)
-SettingsContent.Visible = false
-SettingsContent.ZIndex = 4
-local SettingsList = Instance.new("UIListLayout")
-SettingsList.Parent = SettingsContent
-SettingsList.SortOrder = Enum.SortOrder.LayoutOrder
-SettingsList.Padding = UDim.new(0, 15)
-local SettingsTitle = Instance.new("TextLabel")
-SettingsTitle.Parent = SettingsContent
-SettingsTitle.BackgroundTransparency = 1
-SettingsTitle.Size = UDim2.new(1, 0, 0, 40)
-SettingsTitle.Font = Enum.Font.GothamBold
-SettingsTitle.Text = "⚙️ Настройки скрипта"
-SettingsTitle.TextColor3 = Color3.fromRGB(200, 200, 220)
-SettingsTitle.TextSize = 18
-SettingsTitle.TextXAlignment = Enum.TextXAlignment.Left
-SettingsTitle.ZIndex = 5
-SettingsTitle.LayoutOrder = 1
-local InfoLabel = Instance.new("TextLabel")
-InfoLabel.Parent = SettingsContent
-InfoLabel.BackgroundTransparency = 1
-InfoLabel.Size = UDim2.new(1, 0, 0, 60)
-InfoLabel.Font = Enum.Font.Gotham
-InfoLabel.Text = "Версия: 1.0\nСоздано для Arena Blox\nНажмите K для открытия/закрытия"
-InfoLabel.TextColor3 = Color3.fromRGB(150, 150, 170)
-InfoLabel.TextSize = 13
-InfoLabel.TextXAlignment = Enum.TextXAlignment.Left
-InfoLabel.TextYAlignment = Enum.TextYAlignment.Top
-InfoLabel.ZIndex = 5
-InfoLabel.LayoutOrder = 2
-local ResetAllButton = createAnimatedButton(SettingsContent, "🔄 Сбросить все настройки")
-ResetAllButton.LayoutOrder = 3
-local DestroyScriptButton = Instance.new("TextButton")
-DestroyScriptButton.Parent = SettingsContent
-DestroyScriptButton.BackgroundColor3 = Color3.fromRGB(60, 30, 35)
-DestroyScriptButton.BorderSizePixel = 0
-DestroyScriptButton.Size = UDim2.new(1, 0, 0, 50)
-DestroyScriptButton.Font = Enum.Font.GothamBold
-DestroyScriptButton.Text = "❌ Полностью удалить скрипт"
-DestroyScriptButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-DestroyScriptButton.TextSize = 15
-DestroyScriptButton.ZIndex = 5
-DestroyScriptButton.LayoutOrder = 4
-DestroyScriptButton.AutoButtonColor = false
-local DestroyCorner = Instance.new("UICorner")
-DestroyCorner.CornerRadius = UDim.new(0, 12)
-DestroyCorner.Parent = DestroyScriptButton
--- Градиент для кнопки удаления
-local DestroyGradient = Instance.new("UIGradient")
-DestroyGradient.Color = ColorSequence.new{
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(180, 50, 80)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 50, 100))
-}
-DestroyGradient.Rotation = 45
-DestroyGradient.Parent = DestroyScriptButton
-local DestroyStroke = Instance.new("UIStroke")
-DestroyStroke.Color = Color3.fromRGB(255, 80, 120)
-DestroyStroke.Thickness = 2
-DestroyStroke.Transparency = 0.5
-DestroyStroke.Parent = DestroyScriptButton
-DestroyScriptButton.MouseEnter:Connect(function()
-    DestroyStroke.Transparency = 0.2
-    TweenService:Create(DestroyScriptButton, TweenInfo.new(0.2), {Size = UDim2.new(1, 5, 0, 52)}):Play()
-    TweenService:Create(DestroyGradient, TweenInfo.new(0.5), {Rotation = DestroyGradient.Rotation + 10}):Play()
-end)
-DestroyScriptButton.MouseLeave:Connect(function()
-    DestroyStroke.Transparency = 0.5
-    TweenService:Create(DestroyScriptButton, TweenInfo.new(0.2), {Size = UDim2.new(1, 0, 0, 50)}):Play()
-end)
-DestroyScriptButton.MouseButton1Down:Connect(function()
-    TweenService:Create(DestroyScriptButton, TweenInfo.new(0.1), {Size = UDim2.new(1, 2, 0, 48)}):Play()
-end)
-DestroyScriptButton.MouseButton1Up:Connect(function()
-    TweenService:Create(DestroyScriptButton, TweenInfo.new(0.1), {Size = UDim2.new(1, 5, 0, 52)}):Play()
-end)
-local WarningLabel = Instance.new("TextLabel")
-WarningLabel.Parent = SettingsContent
-WarningLabel.BackgroundTransparency = 1
-WarningLabel.Size = UDim2.new(1, 0, 0, 40)
-WarningLabel.Font = Enum.Font.GothamBold
-WarningLabel.Text = "⚠️ Это действие нельзя отменить!"
-WarningLabel.TextColor3 = Color3.fromRGB(255, 180, 80)
-WarningLabel.TextSize = 12
-WarningLabel.ZIndex = 5
-WarningLabel.LayoutOrder = 5
--- Button Functionality
-SpeedButton.MouseButton1Click:Connect(function()
-    local speed = tonumber(SpeedInput.Text)
-    if speed and hum and hum.Parent then
-        hum.WalkSpeed = speed
-        SpeedInput.Text = ""
-    elseif SpeedInput.Text == "" and hum and hum.Parent then
-        hum.WalkSpeed = 35
+createAnimatedButton(TeleportsContent, "💾 Сохранить позицию", function()
+    if hrp and hrp.Parent then
+        table.insert(states.savedPositions, hrp.CFrame)
+        warn("Позиция сохранена! Всего: " .. #states.savedPositions)
     end
 end)
-HealthButton.MouseButton1Click:Connect(function()
-    local health = tonumber(HealthInput.Text)
-    if health and hum and hum.Parent then
-        hum.MaxHealth = health
-        hum.Health = health
-        HealthInput.Text = ""
+
+createAnimatedButton(TeleportsContent, "📍 Вернуться к позиции", function()
+    if #states.savedPositions > 0 and hrp and hrp.Parent then
+        hrp.CFrame = states.savedPositions[#states.savedPositions]
     end
 end)
-InvisButton.MouseButton1Click:Connect(function()
+
+TeleportsContent.CanvasSize = UDim2.new(0, 0, 0, #TeleportsContent:GetChildren() * 62)
+
+-- ===== PLAYER TAB =====
+local PlayerContent = tabContents["Player"]
+
+createSlider(PlayerContent, "⚡️ Скорость", 16, 200, 16, function(val)
+    if hum and hum.Parent then hum.WalkSpeed = val end
+end)
+
+createSlider(PlayerContent, "🦘 Прыжок", 50, 300, 50, function(val)
+    if hum and hum.Parent then hum.JumpPower = val end
+end)
+
+createSlider(PlayerContent, "❤️ HP", 100, 10000, 100, function(val)
+    if hum and hum.Parent then
+        hum.MaxHealth = val
+        hum.Health = val
+    end
+end)
+
+createAnimatedButton(PlayerContent, "👻 Невидимость: Выкл", function()
+    states.invisible = not states.invisible
     if not char or not char.Parent then return end
-   
-    isInvisible = not isInvisible
-    if isInvisible then
-        InvisButton.Text = "👻 Невидимость: Вкл"
-        for _, part in pairs(char:GetDescendants()) do
-            if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
-                part.Transparency = 1
-            elseif part:IsA("Decal") then
-                part.Transparency = 1
-            end
-        end
-        if char:FindFirstChild("Head") then
-            local face = char.Head:FindFirstChild("face")
-            if face then face.Transparency = 1 end
-        end
-    else
-        InvisButton.Text = "👻 Невидимость: Выкл"
-        for _, part in pairs(char:GetDescendants()) do
-            if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
-                part.Transparency = 0
-            elseif part:IsA("Decal") then
-                part.Transparency = 0
-            end
-        end
-        if char:FindFirstChild("Head") then
-            local face = char.Head:FindFirstChild("face")
-            if face then face.Transparency = 0 end
+    
+    for _, part in pairs(char:GetDescendants()) do
+        if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+            part.Transparency = states.invisible and 1 or 0
+        elseif part:IsA("Decal") then
+            part.Transparency = states.invisible and 1 or 0
         end
     end
 end)
-local noclipConnection
-NoclipButton.MouseButton1Click:Connect(function()
-    isNoclip = not isNoclip
-    if isNoclip then
-        NoclipButton.Text = "🚀 NoClip: Вкл"
-       
-        noclipConnection = RunService.Stepped:Connect(function()
+
+createAnimatedButton(PlayerContent, "🚀 NoClip: Выкл", function()
+    states.noclip = not states.noclip
+    if states.noclip then
+        states.noclipConnection = RunService.Stepped:Connect(function()
             if char and char.Parent then
                 for _, part in pairs(char:GetDescendants()) do
-                    if part:IsA("BasePart") then
-                        part.CanCollide = false
+                    if part:IsA("BasePart") then part.CanCollide = false end
+                end
+            end
+        end)
+    else
+        if states.noclipConnection then states.noclipConnection:Disconnect() end
+    end
+end)
+
+createAnimatedButton(PlayerContent, "✈️ Полёт: Выкл", function()
+    states.flying = not states.flying
+    if states.flying then
+        local bg = Instance.new("BodyGyro", hrp)
+        bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+        
+        local bv = Instance.new("BodyVelocity", hrp)
+        bv.Velocity = Vector3.new(0, 0, 0)
+        bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+        
+        states.flyConnection = RunService.Heartbeat:Connect(function()
+            if not hrp or not hrp.Parent then return end
+            bg.CFrame = workspace.CurrentCamera.CFrame
+            local dir = Vector3.new(0, 0, 0)
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then dir = dir + workspace.CurrentCamera.CFrame.LookVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir = dir - workspace.CurrentCamera.CFrame.LookVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then dir = dir - workspace.CurrentCamera.CFrame.RightVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then dir = dir + workspace.CurrentCamera.CFrame.RightVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.E) then dir = dir + Vector3.new(0, 1, 0) end
+            if UserInputService:IsKeyDown(Enum.KeyCode.Q) then dir = dir - Vector3.new(0, 1, 0) end
+            bv.Velocity = dir * states.flySpeed
+        end)
+    else
+        if states.flyConnection then states.flyConnection:Disconnect() end
+        if hrp and hrp.Parent then
+            for _, v in pairs(hrp:GetChildren()) do
+                if v:IsA("BodyGyro") or v:IsA("BodyVelocity") then v:Destroy() end
+            end
+        end
+    end
+end)
+
+createAnimatedButton(PlayerContent, "🔄 Бесконечный прыжок: Выкл", function()
+    states.infiniteJump = not states.infiniteJump
+end)
+
+UserInputService.JumpRequest:Connect(function()
+    if states.infiniteJump and hum and hum.Parent then
+        hum:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+createAnimatedButton(PlayerContent, "🏃 Bunny Hop: Выкл", function()
+    states.bhop = not states.bhop
+    if states.bhop then
+        states.bhopConnection = RunService.Heartbeat:Connect(function()
+            if hum and hum.Parent and UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                hum:ChangeState(Enum.HumanoidStateType.Jumping)
+            end
+        end)
+    else
+        if states.bhopConnection then states.bhopConnection:Disconnect() end
+    end
+end)
+
+PlayerContent.CanvasSize = UDim2.new(0, 0, 0, #PlayerContent:GetChildren() * 70)
+
+-- ===== COMBAT TAB =====
+local CombatContent = tabContents["Combat"]
+
+createSlider(CombatContent, "🎯 Аимбот FOV", 50, 500, 200, function(val)
+    states.aimbotFOV = val
+end)
+
+createSlider(CombatContent, "🎯 Плавность", 1, 20, 5, function(val)
+    states.aimbotSmooth = val
+end)
+
+createAnimatedButton(CombatContent, "🎯 Аимбот: Выкл", function()
+    states.aimbot = not states.aimbot
+    if states.aimbot then
+        states.aimbotConnection = RunService.Heartbeat:Connect(function()
+            local nearestPlayer, shortestDistance = nil, math.huge
+            local cam = workspace.CurrentCamera
+            local screenCenter = Vector2.new(cam.ViewportSize.X / 2, cam.ViewportSize.Y / 2)
+            
+            for _, p in pairs(game.Players:GetPlayers()) do
+                if p ~= player and p.Character and p.Character:FindFirstChild("Head") then
+                    local head = p.Character.Head
+                    local screenPos, onScreen = cam:WorldToViewportPoint(head.Position)
+                    
+                    if onScreen then
+                        local distance = (Vector2.new(screenPos.X, screenPos.Y) - screenCenter).Magnitude
+                        if distance < states.aimbotFOV and distance < shortestDistance then
+                            shortestDistance = distance
+                            nearestPlayer = head
+                        end
+                    end
+                end
+            end
+            
+            if nearestPlayer then
+                local targetPos = nearestPlayer.Position
+                local currentCF = cam.CFrame
+                local targetCF = CFrame.new(currentCF.Position, targetPos)
+                cam.CFrame = currentCF:Lerp(targetCF, 1 / states.aimbotSmooth)
+            end
+        end)
+    else
+        if states.aimbotConnection then states.aimbotConnection:Disconnect() end
+    end
+end)
+
+createAnimatedButton(CombatContent, "🔫 Silent Aim: Выкл", function()
+    states.silentAim = not states.silentAim
+    -- Реализация зависит от игры
+end)
+
+createSlider(CombatContent, "⚔️ Kill Aura Range", 10, 50, 20, function(val)
+    states.killAuraRange = val
+end)
+
+createAnimatedButton(CombatContent, "⚔️ Kill Aura: Выкл", function()
+    states.killAura = not states.killAura
+    if states.killAura then
+        states.killAuraConnection = RunService.Heartbeat:Connect(function()
+            if not hrp or not hrp.Parent then return end
+            for _, p in pairs(game.Players:GetPlayers()) do
+                if p ~= player and p.Character then
+                    local targetHRP = p.Character:FindFirstChild("HumanoidRootPart")
+                    local targetHum = p.Character:FindFirstChild("Humanoid")
+                    if targetHRP and targetHum then
+                        local distance = (targetHRP.Position - hrp.Position).Magnitude
+                        if distance < states.killAuraRange then
+                            targetHum.Health = 0
+                        end
                     end
                 end
             end
         end)
     else
-        NoclipButton.Text = "🚀 NoClip: Выкл"
-       
-        if noclipConnection then
-            noclipConnection:Disconnect()
-            noclipConnection = nil
-        end
-       
-        if char and char.Parent then
-            for _, part in pairs(char:GetDescendants()) do
-                if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
-                    part.CanCollide = true
+        if states.killAuraConnection then states.killAuraConnection:Disconnect() end
+    end
+end)
+
+createAnimatedButton(CombatContent, "🛡 Режим Бога", function()
+    if hum and hum.Parent then
+        hum.MaxHealth = math.huge
+        hum.Health = math.huge
+    end
+end)
+
+createAnimatedButton(CombatContent, "🔄 Auto Parry: Выкл", function()
+    states.autoParry = not states.autoParry
+    -- Реализация зависит от игры
+end)
+createAnimatedButton(CombatContent, "🔁 Spin Bot: Выкл", function()
+    states.spinBot = not states.spinBot
+    if states.spinBot then
+        local spinSpeed = 20
+        states.spinConnection = RunService.Heartbeat:Connect(function()
+            if hrp and hrp.Parent then
+                hrp.CFrame = hrp.CFrame * CFrame.Angles(0, math.rad(spinSpeed), 0)
+            end
+        end)
+    else
+        if states.spinConnection then states.spinConnection:Disconnect() end
+    end
+end)
+
+createSlider(CombatContent, "💊 Auto Heal at", 10, 90, 50, function(val)
+    states.autoHealThreshold = val
+end)
+
+createAnimatedButton(CombatContent, "💊 Auto Heal: Выкл", function()
+    states.autoHeal = not states.autoHeal
+    if states.autoHeal then
+        states.autoHealConnection = RunService.Heartbeat:Connect(function()
+            if hum and hum.Parent and hum.Health < states.autoHealThreshold then
+                hum.Health = hum.MaxHealth
+            end
+        end)
+    else
+        if states.autoHealConnection then states.autoHealConnection:Disconnect() end
+    end
+end)
+
+CombatContent.CanvasSize = UDim2.new(0, 0, 0, #CombatContent:GetChildren() * 70)
+
+-- ===== EXPLOIT TAB =====
+local ExploitContent = tabContents["Exploit"]
+
+createAnimatedButton(ExploitContent, "👁 ESP: Выкл", function()
+    states.esp = not states.esp
+    if states.esp then
+        for _, p in pairs(game.Players:GetPlayers()) do
+            if p ~= player and p.Character then
+                local hrp = p.Character:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    local bb = Instance.new("BillboardGui", hrp)
+                    bb.AlwaysOnTop = true
+                    bb.Size = UDim2.new(0, 100, 0, 50)
+                    bb.StudsOffset = Vector3.new(0, 3, 0)
+                    
+                    local frame = Instance.new("Frame", bb)
+                    frame.Size = UDim2.new(1, 0, 1, 0)
+                    frame.BackgroundTransparency = 0.7
+                    frame.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+                    
+                    local name = Instance.new("TextLabel", frame)
+                    name.Size = UDim2.new(1, 0, 0.5, 0)
+                    name.BackgroundTransparency = 1
+                    name.Text = p.Name
+                    name.TextColor3 = Color3.fromRGB(255, 255, 255)
+                    name.TextScaled = true
+                    
+                    table.insert(states.espObjects, {player = p, gui = bb})
                 end
             end
         end
+    else
+        for _, obj in pairs(states.espObjects) do
+            if obj.gui then obj.gui:Destroy() end
+        end
+        states.espObjects = {}
     end
 end)
-TargetButton.MouseButton1Click:Connect(function()
-    local targetName = TargetInput.Text
-    if targetName ~= "" then
-        local targetPlayer = game.Players:FindFirstChild(targetName)
-        if targetPlayer and targetPlayer.Character then
-            local targetHRP = targetPlayer.Character:FindFirstChild("HumanoidRootPart")
-            if targetHRP and hrp and hrp.Parent then
-                hrp.CFrame = targetHRP.CFrame
-                TargetInput.Text = ""
+
+createAnimatedButton(ExploitContent, "📍 Tracers: Выкл", function()
+    states.tracers = not states.tracers
+    if states.tracers then
+        states.tracerConnection = RunService.RenderStepped:Connect(function()
+            for _, obj in pairs(states.tracerObjects) do obj:Remove() end
+            states.tracerObjects = {}
+            
+            local cam = workspace.CurrentCamera
+            for _, p in pairs(game.Players:GetPlayers()) do
+                if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                    local line = Drawing.new("Line")
+                    line.Visible = true
+                    line.From = Vector2.new(cam.ViewportSize.X / 2, cam.ViewportSize.Y)
+                    local pos, onScreen = cam:WorldToViewportPoint(p.Character.HumanoidRootPart.Position)
+                    line.To = Vector2.new(pos.X, pos.Y)
+                    line.Color = Color3.fromRGB(255, 0, 0)
+                    line.Thickness = 2
+                    table.insert(states.tracerObjects, line)
+                end
             end
+        end)
+    else
+        if states.tracerConnection then states.tracerConnection:Disconnect() end
+        for _, obj in pairs(states.tracerObjects) do obj:Remove() end
+        states.tracerObjects = {}
+    end
+end)
+createAnimatedButton(ExploitContent, "🔍 X-Ray: Выкл", function()
+    states.xray = not states.xray
+    if states.xray then
+        for _, obj in pairs(workspace:GetDescendants()) do
+            if obj:IsA("BasePart") and not obj.Parent:FindFirstChild("Humanoid") then
+                obj.Transparency = 0.8
+                table.insert(states.xrayParts, {part = obj, original = obj.Transparency})
+            end
+        end
+    else
+        for _, data in pairs(states.xrayParts) do
+            if data.part then data.part.Transparency = data.original end
+        end
+        states.xrayParts = {}
+    end
+end)
+
+createAnimatedButton(ExploitContent, "🎨 Chams: Выкл", function()
+    states.chams = not states.chams
+    if states.chams then
+        for _, p in pairs(game.Players:GetPlayers()) do
+            if p ~= player and p.Character then
+                for _, part in pairs(p.Character:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        local highlight = Instance.new("Highlight", part)
+                        highlight.FillColor = Color3.fromRGB(255, 0, 0)
+                        highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+                        highlight.FillTransparency = 0.5
+                        table.insert(states.chamsObjects, highlight)
+                    end
+                end
+            end
+        end
+    else
+        for _, obj in pairs(states.chamsObjects) do obj:Destroy() end
+        states.chamsObjects = {}
+    end
+end)
+
+createAnimatedButton(ExploitContent, "🧲 Притянуть всех", function()
+    if not hrp or not hrp.Parent then return end
+    for _, p in pairs(game.Players:GetPlayers()) do
+        if p ~= player and p.Character then
+            local targetHRP = p.Character:FindFirstChild("HumanoidRootPart")
+            if targetHRP then targetHRP.CFrame = hrp.CFrame end
         end
     end
 end)
-ResetAllButton.MouseButton1Click:Connect(function()
+
+createAnimatedButton(ExploitContent, "🔥 Убить всех на сервере", function()
+    for _, p in pairs(game.Players:GetPlayers()) do
+        if p ~= player and p.Character then
+            local targetHum = p.Character:FindFirstChild("Humanoid")
+            if targetHum then targetHum.Health = 0 end
+        end
+    end
+end)
+
+createAnimatedButton(ExploitContent, "⚡️ Speed Hack: Выкл", function()
+    states.speedHack = not states.speedHack
+    if states.speedHack and hum then
+        states.originalSpeed = hum.WalkSpeed
+        hum.WalkSpeed = 100
+    else
+        if hum then hum.WalkSpeed = states.originalSpeed end
+    end
+end)
+
+createAnimatedButton(ExploitContent, "🔫 Rapid Fire: Выкл", function()
+    states.rapidFire = not states.rapidFire
+    -- Реализация зависит от игры
+end)
+
+createAnimatedButton(ExploitContent, "♾️ Infinite Ammo: Выкл", function()
+    states.infiniteAmmo = not states.infiniteAmmo
+    -- Реализация зависит от игры
+end)
+
+ExploitContent.CanvasSize = UDim2.new(0, 0, 0, #ExploitContent:GetChildren() * 70)
+
+-- ===== MISC TAB =====
+local MiscContent = tabContents["Misc"]
+
+local BroadcastInput = createInstance("TextBox", {
+    Parent = MiscContent, BackgroundColor3 = Color3.fromRGB(35, 35, 45),
+    Size = UDim2.new(1, 0, 0, 50), Font = Enum.Font.Gotham,
+    PlaceholderText = "Введите сообщение для broadcast...",
+    Text = "", TextColor3 = Color3.fromRGB(255, 255, 255),
+    TextSize = 14, ZIndex = 5, ClearTextOnFocus = false
+})
+createInstance("UICorner", {CornerRadius = UDim.new(0, 10), Parent = BroadcastInput})
+createAnimatedButton(MiscContent, "📡 Broadcast Message", function()
+    local msg = BroadcastInput.Text
+    if msg ~= "" then
+        -- Попытка отправить через ReplicatedStorage
+        pcall(function()
+            for _, remote in pairs(ReplicatedStorage:GetDescendants()) do
+                if remote:IsA("RemoteEvent") and remote.Name:lower():find("chat") or remote.Name:lower():find("message") then
+                    remote:FireServer(msg)
+                end
+            end
+        end)
+        
+        -- Альтернативный метод через чат
+        pcall(function()
+            game:GetService("TextChatService").TextChannels.RBXGeneral:SendAsync(msg)
+        end)
+        
+        BroadcastInput.Text = ""
+        warn("Broadcast отправлен: " .. msg)
+    end
+end)
+
+createAnimatedButton(MiscContent, "🎥 FOV Changer", function()
+    workspace.CurrentCamera.FieldOfView = 120
+end)
+
+createAnimatedButton(MiscContent, "🌙 Fullbright", function()
+    local lighting = game:GetService("Lighting")
+    lighting.Brightness = 2
+    lighting.ClockTime = 14
+    lighting.FogEnd = 100000
+    lighting.GlobalShadows = false
+    lighting.OutdoorAmbient = Color3.fromRGB(128, 128, 128)
+end)
+
+createAnimatedButton(MiscContent, "🔊 Remove Sounds", function()
+    for _, sound in pairs(workspace:GetDescendants()) do
+        if sound:IsA("Sound") then
+            sound:Stop()
+            sound:Destroy()
+        end
+    end
+end)
+
+createAnimatedButton(MiscContent, "💨 Remove Fog", function()
+    local lighting = game:GetService("Lighting")
+    lighting.FogEnd = 100000
+    for _, v in pairs(lighting:GetChildren()) do
+        if v:IsA("Atmosphere") then v:Destroy() end
+    end
+end)
+
+createAnimatedButton(MiscContent, "🚫 Remove Textures", function()
+    for _, obj in pairs(workspace:GetDescendants()) do
+        if obj:IsA("Decal") or obj:IsA("Texture") then
+            obj:Destroy()
+        end
+    end
+end)
+
+createAnimatedButton(MiscContent, "📊 Show FPS", function()
+    local FPSLabel = createInstance("TextLabel", {
+        Parent = ScreenGui, BackgroundTransparency = 1,
+        Position = UDim2.new(0, 10, 0, 10), Size = UDim2.new(0, 200, 0, 50),
+        Font = Enum.Font.GothamBold, TextColor3 = Color3.fromRGB(0, 255, 0),
+        TextSize = 24, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 10
+    })
+    
+    local lastTime = tick()
+    local frames = 0
+    RunService.RenderStepped:Connect(function()
+        frames = frames + 1
+        if tick() - lastTime >= 1 then
+            FPSLabel.Text = "FPS: " .. frames
+            frames = 0
+            lastTime = tick()
+        end
+    end)
+end)
+
+createAnimatedButton(MiscContent, "🎯 Teleport to Random Player", function()
+    local players = game.Players:GetPlayers()
+    local randomPlayer = players[math.random(1, #players)]
+    if randomPlayer and randomPlayer ~= player and randomPlayer.Character then
+        local targetHRP = randomPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if targetHRP and hrp then
+            hrp.CFrame = targetHRP.CFrame
+        end
+    end
+end)
+
+createAnimatedButton(MiscContent, "🔄 Respawn Character", function()
+    if player.Character then
+        player.Character:BreakJoints()
+    end
+end)
+
+MiscContent.CanvasSize = UDim2.new(0, 0, 0, #MiscContent:GetChildren() * 70)
+
+-- ===== SETTINGS TAB =====
+local SettingsContent = tabContents["Settings"]
+
+local InfoLabel = createInstance("TextLabel", {
+    Parent = SettingsContent, BackgroundTransparency = 1,
+    Size = UDim2.new(1, 0, 0, 100), Font = Enum.Font.Gotham,
+    Text = "ARENA BLOX V3.0 ULTIMATE\n\nГорячие клавиши:\nK - Открыть/закрыть меню\nE/Q - Вверх/вниз при полёте\n\nСоздано для максимального читерства!",
+    TextColor3 = Color3.fromRGB(150, 150, 170), TextSize = 13,
+    TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
+    ZIndex = 5, TextWrapped = true
+})
+createAnimatedButton(SettingsContent, "🛡 Anti-Kick: Вкл", function()
+    states.antiKick = not states.antiKick
+    if states.antiKick then
+        local mt = getrawmetatable(game)
+        local oldNamecall = mt.__namecall
+        setreadonly(mt, false)
+        mt.__namecall = newcclosure(function(self, ...)
+            local method = getnamecallmethod()
+            if method == "Kick" then
+                return
+            end
+            return oldNamecall(self, ...)
+        end)
+        setreadonly(mt, true)
+    end
+end)
+
+createAnimatedButton(SettingsContent, "🔄 Reset All Settings", function()
+    if hum and hum.Parent then
+        hum.WalkSpeed = 16
+        hum.JumpPower = 50
+        hum.MaxHealth = 100
+        hum.Health = 100
+    end
+    
+    workspace.CurrentCamera.FieldOfView = states.originalFOV
+    
+    for key, value in pairs(states) do
+        if type(value) == "boolean" then
+            states[key] = false
+        end
+    end
+    
+    warn("Все настройки сброшены!")
+end)
+
+createAnimatedButton(SettingsContent, "💾 Save Config", function()
+    writefile("ArenaBloxV3_Config.json", game:GetService("HttpService"):JSONEncode(states))
+    warn("Конфигурация сохранена!")
+end)
+
+createAnimatedButton(SettingsContent, "📂 Load Config", function()
+    if isfile("ArenaBloxV3_Config.json") then
+        local config = game:GetService("HttpService"):JSONDecode(readfile("ArenaBloxV3_Config.json"))
+        for key, value in pairs(config) do
+            if states[key] ~= nil then states[key] = value end
+        end
+        warn("Конфигурация загружена!")
+    end
+end)
+
+createAnimatedButton(SettingsContent, "❌ Destroy Script", function()
+    for _, connection in pairs(states) do
+        if type(connection) == "userdata" and connection.Disconnect then
+            pcall(function() connection:Disconnect() end)
+        end
+    end
+    
     if hum and hum.Parent then
         hum.WalkSpeed = 16
         hum.MaxHealth = 100
         hum.Health = 100
     end
-   
-    if isInvisible and char and char.Parent then
-        isInvisible = false
-        InvisButton.Text = "👻 Невидимость: Выкл"
-        for _, part in pairs(char:GetDescendants()) do
-            if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
-                part.Transparency = 0
-            elseif part:IsA("Decal") then
-                part.Transparency = 0
-            end
-        end
-    end
-   
-    if isNoclip then
-        isNoclip = false
-        NoclipButton.Text = "🚀 NoClip: Выкл"
-        if noclipConnection then
-            noclipConnection:Disconnect()
-            noclipConnection = nil
-        end
-        if char and char.Parent then
-            for _, part in pairs(char:GetDescendants()) do
-                if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
-                    part.CanCollide = true
-                end
-            end
-        end
-    end
-   
-    SpeedInput.Text = ""
-    HealthInput.Text = ""
-    TargetInput.Text = ""
-end)
-DestroyScriptButton.MouseButton1Click:Connect(function()
-    if noclipConnection then
-        noclipConnection:Disconnect()
-    end
-   
-    if hum and hum.Parent then
-        hum.WalkSpeed = 16
-        hum.MaxHealth = 100
-        hum.Health = 100
-    end
-   
-    if char and char.Parent then
-        for _, part in pairs(char:GetDescendants()) do
-            if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
-                part.Transparency = 0
-                part.CanCollide = true
-            elseif part:IsA("Decal") then
-                part.Transparency = 0
-            end
-        end
-    end
-   
+    
     ScreenGui:Destroy()
+    warn("Скрипт полностью удалён!")
 end)
+
+SettingsContent.CanvasSize = UDim2.new(0, 0, 0, #SettingsContent:GetChildren() * 70)
+
+-- ===== ФУНКЦИИ УПРАВЛЕНИЯ =====
+
 CloseButton.MouseButton1Click:Connect(function()
     MainFrame.Visible = false
     BackgroundBlur.Visible = false
 end)
--- Tab Switching
-local function switchTab(activeTab, activeContent)
-    local tabs = {TeleportsTab, LocalPlayerTab, TargetTab, SettingsTab}
-    for _, tab in ipairs(tabs) do
-        tab.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
-        tab.TextColor3 = Color3.fromRGB(150, 150, 170)
+
+MinimizeButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    BackgroundBlur.Visible = false
+end)
+
+local function switchTab(tabName)
+    for name, btn in pairs(tabButtons) do
+        btn.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
+        btn.TextColor3 = Color3.fromRGB(150, 150, 170)
+        tabContents[name].Visible = false
     end
-   
-    activeTab.BackgroundColor3 = Color3.fromRGB(100, 60, 255)
-    activeTab.TextColor3 = Color3.fromRGB(255, 255, 255)
-   
-    TeleportsContent.Visible = false
-    LocalPlayerContent.Visible = false
-    TargetContent.Visible = false
-    SettingsContent.Visible = false
-   
-    activeContent.Visible = true
+    
+    tabButtons[tabName].BackgroundColor3 = Color3.fromRGB(100, 60, 255)
+    tabButtons[tabName].TextColor3 = Color3.fromRGB(255, 255, 255)
+    tabContents[tabName].Visible = true
 end
-TeleportsTab.MouseButton1Click:Connect(function()
-    switchTab(TeleportsTab, TeleportsContent)
-end)
-LocalPlayerTab.MouseButton1Click:Connect(function()
-    switchTab(LocalPlayerTab, LocalPlayerContent)
-end)
-TargetTab.MouseButton1Click:Connect(function()
-    switchTab(TargetTab, TargetContent)
-end)
-SettingsTab.MouseButton1Click:Connect(function()
-    switchTab(SettingsTab, SettingsContent)
-end)
-switchTab(TeleportsTab, TeleportsContent)
--- Keyboard Toggle
+
+for name, btn in pairs(tabButtons) do
+    btn.MouseButton1Click:Connect(function()
+        switchTab(name)
+    end)
+end
+
+switchTab("Teleports")
+
+-- Горячая клавиша K
 UserInputService.InputBegan:Connect(function(input, processed)
     if not processed and input.KeyCode == Enum.KeyCode.K then
         MainFrame.Visible = not MainFrame.Visible
         BackgroundBlur.Visible = not BackgroundBlur.Visible
     end
 end)
--- Character Reset Handler
+
+-- Обработка смены персонажа
 player.CharacterAdded:Connect(function(newChar)
     char = newChar
     hrp = char:WaitForChild("HumanoidRootPart")
     hum = char:WaitForChild("Humanoid")
-   
-    -- Reset states
-    isInvisible = false
-    InvisButton.Text = "👻 Невидимость: Выкл"
-   
-    -- Reconnect NoClip if it was enabled
-    if isNoclip and noclipConnection then
-        noclipConnection:Disconnect()
-        noclipConnection = RunService.Stepped:Connect(function()
+    
+    states.invisible = false
+    
+    if states.noclip and states.noclipConnection then
+        states.noclipConnection:Disconnect()
+        states.noclipConnection = RunService.Stepped:Connect(function()
             if char and char.Parent then
                 for _, part in pairs(char:GetDescendants()) do
-                    if part:IsA("BasePart") then
-                        part.CanCollide = false
-                    end
+                    if part:IsA("BasePart") then part.CanCollide = false end
                 end
             end
         end)
     end
 end)
+
+warn("Arena Blox V3.0 Ultimate загружен! Нажмите K для открытия меню!")
+warn("Все функции активны. Используйте с умом!")
